@@ -1,39 +1,122 @@
-/* New Year Animation featuring the ASCII portrait supplied by the user. */
+
 #include <stdio.h>
+#include <windows.h>
 #include <stdlib.h>
-#include <windows.h> // FIX: for Sleep() and console colors
 
-#define RESET   "\033[0m"
-#define RED     "\033[1;31m"
-#define GREEN   "\033[1;32m"
-#define YELLOW  "\033[1;33m"
-#define BLUE    "\033[1;34m"
-#define MAGENTA "\033[1;35m"
-#define CYAN    "\033[1;36m"
-#define WHITE   "\033[1;37m"
-#define CLEAR   "\033[2J\033[H"
+#define WIDTH 120
+#define HEIGHT 43
 
-void enableColors(void) {  // FIX 1: removed the extra ; and {
-    /* ANSI colors will be used directly. */
+void delay(int time) {
+    Sleep(time);
 }
 
-void fireworks(int frame) {
-    const char *colors[] = {RED, YELLOW, GREEN, CYAN, MAGENTA, WHITE};
-    int r, c;
-    printf("\n");
-    for (r = 0; r < 5; r++) {
-        printf("         ");
-        for (c = 0; c < 9; c++) {
-            printf("%s%c%s ", colors[(r + c + frame) % 6], 
-                   ((r + c + frame) % 2) ? '+' : '*', RESET);
-        }
-        printf("\n");
+void color(int c) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), c);
+}
+
+void moveCursor(int x, int y) {
+    COORD point;
+    point.X = x;
+    point.Y = y;
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);
+}
+
+void clearConsole() {
+    system("cls");
+}
+
+void hideCursor() {
+    CONSOLE_CURSOR_INFO cursor;
+    HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    GetConsoleCursorInfo(output, &cursor);
+    cursor.bVisible = FALSE;
+    SetConsoleCursorInfo(output, &cursor);
+}
+
+void border() {
+    int i;
+
+    color(11);
+
+    moveCursor(0, 0);
+    for(i = 0; i < WIDTH; i++)
+        printf("*");
+
+    moveCursor(0, 2);
+    for(i = 0; i < WIDTH; i++)
+        printf("*");
+
+    color(14);
+    moveCursor(43, 1);
+    printf(" NEW YEAR CELEBRATION 2027 ");
+}
+
+void showCountdown() {
+    int number;
+
+    for(number = 5; number >= 1; number--) {
+        clearConsole();
+        border();
+
+        color(14);
+        moveCursor(52, 14);
+        printf("GET READY!");
+
+        color(12);
+        moveCursor(58, 18);
+        printf("%d", number);
+
+        color(10);
+        moveCursor(37, 23);
+        printf("A NEW YEAR, A NEW HOPE, A NEW BEGINNING!");
+
+        delay(1000);
     }
 }
 
-void showPortrait(int blink) {
+void fireworks(int x, int y, int size) {
     int i;
-    const char *portrait[] = {
+    int colors[] = {9, 10, 11, 12, 13, 14};
+
+    color(colors[size % 6]);
+
+    moveCursor(x, y - size);
+    printf("*");
+
+    moveCursor(x, y + size);
+    printf("*");
+
+    moveCursor(x - size, y);
+    printf("*");
+
+    moveCursor(x + size, y);
+    printf("*");
+
+    moveCursor(x - size, y - size);
+    printf("+");
+
+    moveCursor(x + size, y + size);
+    printf("+");
+
+    moveCursor(x + size, y - size);
+    printf("+");
+
+    moveCursor(x - size, y + size);
+    printf("+");
+
+    for(i = 1; i <= size; i++) {
+        moveCursor(x, y - i);
+        printf("|");
+
+        moveCursor(x, y + i);
+        printf("|");
+    }
+}
+
+void drawPortrait() {
+
+    const char *face[] = {
         "                                            ....:^~~~~~~^:..                                        ",
         "                                        .:^^^^^~~~~~~~!!!!~~^:.                                     ",
         "                                     .^~~~^^^~~!~^^^^^^~^^^^~~^^.                                   ",
@@ -75,69 +158,116 @@ void showPortrait(int blink) {
         ":^^::^^:..::^::::....::::::::::::::::.^?Y55PPPP55555P5555YYJ?7::::::::::::::::......::::::::^:::^^:.",
         "^::.:^:::..:^:::..  .......::::::::::.~J55PPPPP55555PPPPP5555?:::::...::.....  ......::::::::::.:^^^",
         ":::.:::::. .:::.....:.:::::.:::::::::.^J55PPP555555555555555Y?:::::.............:::...:::::::::.::::",
-        "::..::..:. .::.. :::::::::..:::::::::.:7555PP55555555555555YY7::::......::::::::::. ..:::..:::...:::",
-        "::.....:.  ::..  .::::::....::::::::::.!J5555PPP5555555555YYY~::::.::.......:::::. ....:::..:::..:::",
-        "::....:.. .:..  ..:::::....:::::::::::.!PPP5555555555555YY5PG!:::::.:...:::..::::.......::...::...::",
-        "::...::...::.. .::::::....:::::::::::::~G###BBGGGPPPPGPPGB##B!::::..:....::..::::.......::...::...::",
-        "::...:..:::.. ..::.:::....:::::::::::::^5##&&&&&&&&&#######BP~:::...:....:::.:::....:::::::...::..::",
-        ".:..:::::::.. ..::..:::....:::::::::::::?GB###&&&&#####BBBGPJ^:::....:..::...:::...::::::::...::..::",
-        "...:::::::......:::.:::....:.:::::::::::?PBBBB######BBGPPPGBY::::::::::......::....:::::::::...::...",
-        "...:::::::......:::.::::...:..::::::::::!PB##BB####BBPPGBB##J:::::.:::..:....::...::::::::::........",
-        "...:::::::......:::..:::..::::::::::::::^5G########BGGBB####?:::::.:::......::....::::::::::........",
-        " ....:::::......::::.::::..::::::::::::::JPB###BBBBBGG######7:::::....:..:.:::...:::::::::::....  ..",
-        "......::::.......:::..:::....::::::::::::!PBBB#BBBBBGB#####B!:::::.:..::::.:.:..::::::::::::. .. ...",
-        " ......::......::::::..:::.....::::::::::^5GGB#BBBBBGB#####G~:::::.::...:...:...::.::::::::... . ...",
-        " .......::.....::::::..:::::...:::::::::::YGGBBBBBBBGB#####5^:::::::.:..::::.....::::::::::... . ...",
-        " .......::.....:::::::..::.......:::::::::?PGGBBBBBBB##B###J:::::::..:::..::.....:::::::::....      ",
-        "........::....:::::::...::.......::::::::.7PPGB####B#######7:::::::.....:..:...:..:::::::.....     .",
-        ".........:....::::.::....::......::::::::.^5PGBB##########B~:::::.:...:........::::....:.......   ..",
-        "..............::.:.::.....:.......:....:.::?5PBB##########P^:::::..::::.:........::............     ",
-        "..............:::.::.......:.............:.~5PBB#####BBB##J:::::::..:::...........:............    .",
-        "................:...........:.............::JPB######BBBB#!:::::::..:::........................     ",
-    }; 
-    int count = (int)(sizeof(portrait) / sizeof(portrait[0]));
-    
-    /* The portrait briefly closes/blinks by fading out between frames. */
-    if (blink) {
-        printf("\033[2m%s", CYAN);  // FIX 3: added %s
-    } else {
-        printf("%s", CYAN);
-    }
+        "::..::..:. .::.. :::::::::..:::::::::.:7555PP55555555555555YY7::::......::::::::::. ..:::..:::...:::"
+    };
 
-    for (i = 0; i < count; i++)
-        printf("%s\n", portrait[i]);
-        
-    printf("%s", RESET);
+    int i;
+    int totalRows = sizeof(face) / sizeof(face[0]);
+
+    color(13);
+
+    for(i = 0; i < 30; i++) {
+        int sourceRow = i * (totalRows - 1) / 29;
+
+        moveCursor(3, 8 + i);
+        printf("%s", face[sourceRow]);
+    }
 }
 
-int main(void) {
-    int n, frame;
-    enableColors();
 
-    /* New Year countdown using a loop. */
-    for (n = 10; n >= 1; n--) {
-        printf(CLEAR);
-        printf(YELLOW "\n\n              NEW YEAR COUNTDOWN!\n\n" RESET);
-        printf(MAGENTA "                  %d\n" RESET, n);
-        printf(CYAN "\n              Get ready to celebrate!\n" RESET);
-        Sleep(500); // FIX 2: Changed Delay to Sleep
+void celebration() {
+    int frame;
+    int x = 5;
+    int direction = 1;
+    int maxX = 95;
+
+    for(frame = 1; frame <= 200; frame++) {
+
+        clearConsole();
+
+        border();
+
+        /* Fireworks around the portrait */
+        fireworks(15, 10, frame % 5 + 1);
+        fireworks(105, 10, frame % 5 + 1);
+        fireworks(15, 30, frame % 5 + 1);
+        fireworks(105, 30, frame % 5 + 1);
+
+        /* Moving Happy New Year title */
+        color(14);
+        moveCursor(x, 4);
+        printf("HAPPY NEW YEAR 2027!");
+
+        /* ASCII Portrait */
+        drawPortrait();
+
+        /* Wishing message at the bottom */
+        color(10);
+        moveCursor(35, 42);
+        printf("Wishing you happiness, love, and success!");
+
+        /* Move left and right */
+        x += direction;
+
+        if(x >= maxX) {
+            direction = -1;
+        }
+
+        if(x <= 5) {
+            direction = 1;
+        }
+
+        delay(100);
     }
+}
 
-    /* Fireworks, changing colors, and blinking portrait animation. */
-    for (frame = 0; frame < 16; frame++) {
-        printf(CLEAR);
-        printf(YELLOW "\n              * * * HAPPY NEW YEAR! * * *\n" RESET);
-        printf(GREEN "          May your year be bright and colorful!\n\n" RESET);
-        fireworks(frame);
-        printf(WHITE "\n              MY ASCII PORTRAIT\n\n" RESET);
-        showPortrait(frame % 2);
-        printf(MAGENTA "\n          Keep smiling in the New Year!\n" RESET);
-        Sleep(500);
-    }
 
-    printf(CLEAR);
-    printf(GREEN "\n\n              HAPPY NEW YEAR!\n\n" RESET);
-    printf(CYAN "          Wishing everyone joy and success!\n\n" RESET);
-    printf(YELLOW "                      THANK YOU!\n\n" RESET);
+void endingMessage() {
+    clearConsole();
+
+    color(14);
+    moveCursor(43, 12);
+    printf("HAPPY NEW YEAR!");
+
+    color(11);
+    moveCursor(28, 15);
+    printf("Welcome to another year of opportunities.");
+
+    color(10);
+    moveCursor(29, 17);
+    printf("May this year bring endless blessings!");
+
+    color(13);
+    moveCursor(44, 21);
+    printf("CHEERS TO 2027!");
+
+    color(15);
+    moveCursor(0, HEIGHT - 1);
+}
+
+int main() {
+
+    hideCursor();
+
+    clearConsole();
+
+    showCountdown();
+
+    clearConsole();
+
+    color(14);
+    moveCursor(38, 15);
+    printf("WELCOME TO THE NEW YEAR 2027!");
+
+    color(11);
+    moveCursor(36, 18);
+    printf("Let the celebration begin!");
+
+    delay(1500);
+
+    celebration();
+
+    endingMessage();
+
     return 0;
 }
