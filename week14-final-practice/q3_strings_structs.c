@@ -1,3 +1,9 @@
+/*
+ * Name: Lyn Nova Navarro Ampaso
+ * Section: B182
+ * Purpose: Displays student names, name lengths, and scores using a struct,
+ *          finds the top scorer, and searches by name using fgets and strcmp.
+ */
 #include <stdio.h>
 #include <string.h>
 

@@ -1,3 +1,9 @@
+/*
+ * Name: Lyn Nova Navarro Ampaso
+ * Section: B182
+ * Purpose: Searches an array using linearSearch and sorts it in ascending
+ *          order using bubbleSort.
+ */
 #include <stdio.h>
 
 int linearSearch(const int a[], int n, int target) {

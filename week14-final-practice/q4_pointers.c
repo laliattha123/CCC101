@@ -1,3 +1,9 @@
+/*
+ * Name: Lyn Nova Navarro Ampaso
+ * Section: B182
+ * Purpose: Swaps two integers using pointers and prints their values
+ *          before/after swapping along with the memory address of x.
+ */
 #include <stdio.h>
 
 void swap(int *a, int *b) {

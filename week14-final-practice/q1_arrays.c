@@ -1,3 +1,9 @@
+/*
+ * Name: Lyn Nova Navarro Ampaso
+ * Section: B182
+ * Purpose: Reads 6 quiz scores into an array and prints sum, average,
+ *          highest score and index, lowest score and index, and count above average.
+ */
 #include <stdio.h>
 
 #define SIZE 6
